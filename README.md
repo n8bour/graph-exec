@@ -251,7 +251,12 @@ omp plugin install graph-exec@graph-exec         # --scope project for one proje
 ```
 
 Invoke with `/skill:graph-exec`. Run `/reload-plugins` in an open session.
-Update with `omp plugin upgrade graph-exec@graph-exec`.
+Update by refreshing the marketplace first, otherwise omp reports nothing new:
+
+```bash
+omp plugin marketplace update graph-exec
+omp plugin upgrade graph-exec@graph-exec
+```
 
 ### pi
 
