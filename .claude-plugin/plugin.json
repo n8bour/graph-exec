@@ -1,0 +1,7 @@
+{
+  "name": "graph-exec",
+  "description": "Run multi-file coding tasks as a DAG of isolated git-worktree workers with zero-token verification gates.",
+  "author": { "name": "n8bour" },
+  "repository": "https://github.com/n8bour/graph-exec",
+  "license": "MIT"
+}

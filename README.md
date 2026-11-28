@@ -6,9 +6,10 @@ worktree. A shell script, not a model, decides whether each piece of work
 passes, and every node has a hard retry cap.
 
 It works in any coding agent that loads `SKILL.md` skills and can run bash:
-Claude Code, Codex, Antigravity, pi, omp, Cursor, OpenCode, and others. All
-isolation and verification happen in plain git and bash, so nothing depends on
-one harness's features.
+Claude Code, Codex, Antigravity, pi, omp, GitHub Copilot, Cursor, OpenCode, and
+others. Most of them install it with one native command (see
+[Install](#install)). All isolation and verification happen in plain git and
+bash, so nothing depends on one harness's features.
 
 The main session acts only as an orchestrator: it plans the graph, dispatches
 workers, runs the gate, and merges. It never writes product code itself.
@@ -203,71 +204,124 @@ skill starts.
 
 ## Install
 
-Each harness reads skills from its own folders:
+The repository is a plugin or package in each harness's native format, so most
+harnesses install it with one command and update it with another.
 
-| Harness | Global folder | Project folder | Invoke |
-| --- | --- | --- | --- |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` | `/graph-exec` |
-| Codex | `~/.agents/skills/` | `.agents/skills/` | `$graph-exec` |
-| Antigravity (App, CLI, IDE) | `~/.gemini/config/skills/` | `.agents/skills/` | `/graph-exec` |
-| pi | `~/.pi/agent/skills/` or `~/.agents/skills/` | `.pi/skills/` or `.agents/skills/` | `/skill:graph-exec` |
-| omp | `~/.omp/agent/skills/` | `.omp/skills/` | `/skill:graph-exec` |
-| Cursor | `~/.cursor/skills/` or `~/.agents/skills/` | `.cursor/skills/` or `.agents/skills/` | `/graph-exec` |
-| OpenCode | `~/.config/opencode/skills/` or `~/.agents/skills/` | `.opencode/skills/` or `.agents/skills/` | Ask for it by name |
+The omp, pi, Antigravity CLI, and `npx skills` installs were tested. The Claude
+Code, Codex, and Copilot commands follow those harnesses' documentation.
 
-Codex also still reads the older `~/.codex/skills/`. All of them also pick the
-skill up on their own when a request matches its description.
-
-### One harness
-
-Clone straight into that harness's folder, for example Claude Code:
+### Claude Code
 
 ```bash
-git clone https://github.com/n8bour/graph-exec ~/.claude/skills/graph-exec
+claude plugin marketplace add n8bour/graph-exec
+claude plugin install graph-exec@graph-exec      # --scope project for one project
 ```
 
-### Several harnesses from one copy
+Inside a session: `/plugin marketplace add n8bour/graph-exec`, then
+`/plugin install graph-exec@graph-exec`. Invoke with `/graph-exec:graph-exec`.
+Update with `claude plugin update graph-exec@graph-exec`.
 
-Clone once into the shared `~/.agents/skills/` folder (Codex, pi, Cursor,
-OpenCode), then link it into the others. `git pull` in the clone updates every
-harness.
+### Codex
+
+```bash
+codex plugin marketplace add n8bour/graph-exec
+```
+
+Then open `/plugins` in Codex, pick the `graph-exec` marketplace, install
+`graph-exec`, and start a new session. Mention it with `$` or let Codex pick it
+from its description. Update with `codex plugin marketplace upgrade`.
+
+### omp
+
+```bash
+omp plugin marketplace add n8bour/graph-exec
+omp plugin install graph-exec@graph-exec         # --scope project for one project
+```
+
+Invoke with `/skill:graph-exec`. Run `/reload-plugins` in an open session.
+Update with `omp plugin upgrade graph-exec@graph-exec`.
+
+### pi
+
+```bash
+pi install git:github.com/n8bour/graph-exec      # -l for one project
+```
+
+Invoke with `/skill:graph-exec`. Project installs load once you trust the
+project. Update with `pi update git:github.com/n8bour/graph-exec`.
+
+### Antigravity
+
+```bash
+agy plugin install https://github.com/n8bour/graph-exec
+```
+
+Invoke with `/graph-exec`. Running the command again replaces the installed
+copy, which is how you update. If the Antigravity App or IDE does not show the
+skill, use the [manual install](#manual-install) with
+`~/.gemini/config/skills/`.
+
+### GitHub Copilot CLI
+
+```bash
+copilot plugin install n8bour/graph-exec
+```
+
+Update with `copilot plugin update graph-exec`.
+
+### Cursor, OpenCode, Gemini CLI, Cline, and others
+
+These have no one-command GitHub install of their own. The
+[skills CLI](https://github.com/vercel-labs/skills) installs into 40+ agents:
+
+```bash
+npx skills add n8bour/graph-exec -g              # asks which agents; -a cursor to pick one
+```
+
+Drop `-g` to install into the current project only. Update with
+`npx skills update`.
+
+### Manual install
+
+Copy or link the `skills/graph-exec` folder into the harness's skills folder:
+
+| Harness | Global folder | Project folder |
+| --- | --- | --- |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Codex | `~/.agents/skills/` | `.agents/skills/` |
+| Antigravity (App, CLI, IDE) | `~/.gemini/config/skills/` | `.agents/skills/` |
+| pi | `~/.pi/agent/skills/` or `~/.agents/skills/` | `.pi/skills/` or `.agents/skills/` |
+| omp | `~/.omp/agent/skills/` or `~/.agents/skills/` | `.omp/skills/` |
+| Cursor | `~/.cursor/skills/` or `~/.agents/skills/` | `.cursor/skills/` or `.agents/skills/` |
+| OpenCode | `~/.config/opencode/skills/` or `~/.agents/skills/` | `.opencode/skills/` or `.agents/skills/` |
+
+One clone, linked into every harness you use, so `git pull` updates all of them.
 
 macOS / Linux:
 
 ```bash
-git clone https://github.com/n8bour/graph-exec ~/.agents/skills/graph-exec
-for d in ~/.claude/skills ~/.gemini/config/skills ~/.omp/agent/skills; do
-  mkdir -p "$d" && ln -s ~/.agents/skills/graph-exec "$d/graph-exec"
+git clone https://github.com/n8bour/graph-exec ~/.local/share/graph-exec
+for d in ~/.agents/skills ~/.claude/skills ~/.gemini/config/skills; do
+  mkdir -p "$d" && ln -s ~/.local/share/graph-exec/skills/graph-exec "$d/graph-exec"
 done
 ```
 
 Windows (PowerShell; junctions need no admin rights):
 
 ```powershell
-git clone https://github.com/n8bour/graph-exec "$HOME\.agents\skills\graph-exec"
-foreach ($d in "$HOME\.claude\skills", "$HOME\.gemini\config\skills", "$HOME\.omp\agent\skills") {
+git clone https://github.com/n8bour/graph-exec "$env:LOCALAPPDATA\graph-exec"
+foreach ($d in "$HOME\.agents\skills", "$HOME\.claude\skills", "$HOME\.gemini\config\skills") {
   New-Item -ItemType Directory -Force $d | Out-Null
-  New-Item -ItemType Junction -Path "$d\graph-exec" -Target "$HOME\.agents\skills\graph-exec" | Out-Null
+  New-Item -ItemType Junction -Path "$d\graph-exec" -Target "$env:LOCALAPPDATA\graph-exec\skills\graph-exec" | Out-Null
 }
 ```
 
-Drop any line for a harness you don't use.
+`~/.agents/skills/` covers Codex, pi, omp, Cursor, and OpenCode. Drop any folder
+you don't need.
 
-### One project only
-
-```bash
-git clone https://github.com/n8bour/graph-exec .agents/skills/graph-exec
-```
-
-`.agents/skills/` covers Codex, Antigravity, pi, Cursor, and OpenCode. Claude
-Code needs `.claude/skills/graph-exec` instead, omp `.omp/skills/graph-exec`.
-Add the path to `.gitignore` if the skill should not be committed with the
-project.
-
-### Any other harness
-
-If it supports Agent Skills, put the folder in its skills directory. If not,
-tell the agent: `Read <path>/graph-exec/SKILL.md and follow it for this task.`
+Any other harness: if it supports Agent Skills, put `skills/graph-exec` in its
+skills folder. If not, tell the agent:
+`Read <path>/skills/graph-exec/SKILL.md and follow it for this task.`
 
 ## Usage
 
@@ -275,20 +329,23 @@ tell the agent: `Read <path>/graph-exec/SKILL.md and follow it for this task.`
 /graph-exec add CSV export to the reports page, with API and UI tests
 ```
 
-Use your harness's invocation from the table above, or describe a multi-step
-feature, refactor, or bugfix and ask for it to be done as a graph/DAG workflow.
+Use your harness's invocation from [Install](#install), or describe a
+multi-step feature, refactor, or bugfix and ask for it to be done as a
+graph/DAG workflow. Every harness also picks the skill up on its own when a
+request matches its description.
 
 ## Scripts
 
-Both scripts run from anywhere inside the target repository.
+Both scripts live in `skills/graph-exec/scripts/` (`<skill_dir>/scripts/` once
+installed) and run from anywhere inside the target repository.
 
-### `scripts/node.sh`
+### `node.sh`
 
 ```bash
-bash scripts/node.sh start  <id> [base]  # branch graph/<id> + worktree at base (default HEAD); prints path
-bash scripts/node.sh path   <id>         # print the worktree path
-bash scripts/node.sh commit <id>         # git add -A + commit in the worktree, hooks skipped
-bash scripts/node.sh drop   <id>         # remove worktree, delete branch
+bash <skill_dir>/scripts/node.sh start  <id> [base]  # branch graph/<id> + worktree at base (default HEAD); prints path
+bash <skill_dir>/scripts/node.sh path   <id>         # print the worktree path
+bash <skill_dir>/scripts/node.sh commit <id>         # git add -A + commit in the worktree, hooks skipped
+bash <skill_dir>/scripts/node.sh drop   <id>         # remove worktree, delete branch
 ```
 
 Worktrees go to `$GRAPH_EXEC_WORKTREES`, default
@@ -296,10 +353,10 @@ Worktrees go to `$GRAPH_EXEC_WORKTREES`, default
 never show up in its `git status`. Exit 2 means misuse (invalid id, unknown
 base, node already exists, or missing worktree).
 
-### `scripts/gate.sh`
+### `gate.sh`
 
 ```bash
-bash scripts/gate.sh \
+bash <skill_dir>/scripts/gate.sh \
   --branch graph/<id> --owned "src/a.ts,src/b.ts" \
   --verify "npm test -- a" [--setup "npm ci"] [--static "npm run typecheck"] [--base HEAD]
 ```
@@ -346,14 +403,29 @@ bash tests/test.sh
 
 ```text
 graph-exec/
-├── SKILL.md           # the skill harnesses load
-├── scripts/
-│   ├── node.sh        # branch + worktree per node
-│   └── gate.sh        # zero-token gate
-├── tests/test.sh      # script tests
+├── skills/graph-exec/           # the skill itself
+│   ├── SKILL.md
+│   └── scripts/
+│       ├── node.sh              # branch + worktree per node
+│       └── gate.sh              # zero-token gate
+├── .claude-plugin/              # Claude Code plugin + marketplace (also read by omp, Codex, Copilot)
+├── .agents/plugins/             # Codex marketplace
+├── .antigravity-plugin/         # Antigravity plugin manifest
+├── plugin.json                  # Agent Plugins 1.0 manifest (Copilot, VS Code, Codex)
+├── package.json                 # pi package manifest
+├── tests/test.sh                # script tests
 ├── README.md
 └── LICENSE
 ```
+
+## Releasing
+
+- Claude Code, Codex, Copilot, and `npx skills` track the git commit, so pushing
+  is enough.
+- Bump `version` in `package.json` (read by omp) and
+  `.antigravity-plugin/plugin.json` for each release.
+- Listing on the [pi package gallery](https://pi.dev/packages) needs
+  `npm publish`; `package.json` already carries the `pi-package` keyword.
 
 ## Limitations
 

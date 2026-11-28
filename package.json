@@ -1,0 +1,13 @@
+{
+  "name": "graph-exec",
+  "version": "1.0.0",
+  "description": "Run multi-file coding tasks as a DAG of isolated git-worktree workers with zero-token verification gates.",
+  "keywords": ["pi-package", "skill", "agent-skills", "claude-code", "codex", "antigravity", "omp"],
+  "license": "MIT",
+  "author": "n8bour",
+  "repository": { "type": "git", "url": "git+https://github.com/n8bour/graph-exec.git" },
+  "files": ["skills", "README.md", "LICENSE"],
+  "pi": {
+    "skills": ["./skills"]
+  }
+}

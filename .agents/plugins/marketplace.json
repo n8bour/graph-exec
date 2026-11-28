@@ -1,0 +1,11 @@
+{
+  "name": "graph-exec",
+  "plugins": [
+    {
+      "name": "graph-exec",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

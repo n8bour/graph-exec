@@ -1,0 +1,12 @@
+{
+  "name": "graph-exec",
+  "owner": { "name": "n8bour" },
+  "plugins": [
+    {
+      "name": "graph-exec",
+      "source": "./",
+      "description": "Run multi-file coding tasks as a DAG of isolated git-worktree workers with zero-token verification gates.",
+      "category": "development"
+    }
+  ]
+}

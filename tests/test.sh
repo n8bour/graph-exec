@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Exercises scripts/node.sh and scripts/gate.sh against a throwaway git repo.
+# Exercises skills/graph-exec/scripts/{node,gate}.sh against a throwaway git repo.
 # Usage: bash tests/test.sh   (exit 0 = all cases passed)
 set -uo pipefail
 
-SCRIPTS="$(cd "$(dirname "$0")/.." && pwd)/scripts"
+SCRIPTS="$(cd "$(dirname "$0")/.." && pwd)/skills/graph-exec/scripts"
 GATE="$SCRIPTS/gate.sh"
 NODE="$SCRIPTS/node.sh"
 T=$(mktemp -d)

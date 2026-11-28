@@ -1,0 +1,5 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "graph-exec",
+  "description": "Run multi-file coding tasks as a DAG of isolated git-worktree workers with zero-token verification gates."
+}
