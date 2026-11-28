@@ -141,14 +141,26 @@ Every node in the plan declares:
 | `static_cmd` | Optional typecheck or lint |
 | `setup_cmd` | Makes a fresh checkout runnable, e.g. `npm ci --prefer-offline` |
 | `effort` | `low` / `medium` / `high`, applied if the harness lets you choose |
+| `read_files` | Optional read-only context files, so the worker doesn't explore |
 | `risk` | `high` sends the node to the semantic audit after the gate |
 
 ## How it saves tokens
 
-These are design mechanisms. They have not been benchmarked yet.
+The mechanisms below are design intent. One small benchmark exists (3
+independent util modules, Haiku 5.5, one run per arm): a single agent used 5
+requests and about $0.009; the graph used 30 requests and about $0.26, 30×
+more, for the same passing result. On tasks that small the graph loses, which
+is why triage aborts it. Whether it wins on large tasks has not been measured.
 
-- **Triage first.** Small tasks skip the graph entirely, because planning and
-  starting workers cost more than they save on a 2-file change.
+- **Triage first.** The graph runs only with at least 3 parallel nodes, 10+
+  files or several subsystems, or a high-risk part that needs an independent
+  audit. Everything smaller is done directly, because planning and starting
+  workers cost more than they save.
+- **Grill only when needed.** If the code can't answer a material question, the
+  planner asks up to 5 one-at-a-time questions (each with a recommended
+  answer), writes leftovers as assumptions, and waits for your go-ahead. Every
+  worker builds from the agreed plan, so a wrong plan would otherwise be built
+  several times in parallel.
 - **Context isolation.** A worker starts with no chat history. It gets only the
   goal, its contract, its worktree path, and the upstream contracts it depends
   on. Its context grows with its own slice of the work, not the whole task.
@@ -386,7 +398,9 @@ worktrees behind.
 ## Tests
 
 ```bash
-bash tests/test.sh
+bash tests/test.sh       # scripts, free
+bash tests/contract.sh   # SKILL.md vs scripts vs manifests, free
+bash tests/eval.sh       # real agent run, costs tokens (opt-in)
 ```
 
 30 cases against a throwaway repository:
@@ -398,6 +412,16 @@ bash tests/test.sh
   in the same worktree, merges, and drops.
 - Cleanup: no leftover worktrees or `graph/*` branches, and a clean main
   checkout.
+
+`contract.sh` fails if `SKILL.md` calls a script flag or subcommand that does
+not exist, an embedded JSON contract stops parsing, a manifest is invalid, the
+two version fields disagree, or the triage/abort text is removed.
+
+`eval.sh` runs a headless omp agent (default Haiku, `MAX_COST` capped). `small`
+checks that a one-file fix creates no worktrees, branches, or merges (4
+requests, about $0.003 in one run). `graph` checks that four independent
+modules run as a graph and leave no leftovers (25 requests, about $0.024 in one
+run). It does not run by default.
 
 ## Layout
 

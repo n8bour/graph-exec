@@ -6,6 +6,8 @@ description: >-
   with typed JSON contracts, zero-token verification gates, and strict retry
   caps. Use when the user invokes graph-exec or asks to implement a multi-step
   feature, refactor, or bugfix as a graph/DAG workflow with minimal token usage.
+  Self-gating: small or tightly coupled tasks are detected and run directly in
+  the normal shared checkout, with no worktrees or workers.
 ---
 
 # Graph Execution Workflow (`graph-exec`)
@@ -49,22 +51,45 @@ run from anywhere inside the target repository:
 
 ## Node 0 · Triage (Avoid Over-Engineering)
 
-Before building a graph, check the scope:
-- If the task touches **≤ 2 tightly coupled files** or takes **< 5 minutes** of
-  direct edits, **abort the graph** and execute it directly in a single turn.
-- Proceed with the DAG only when the task benefits from **context isolation**,
-  **parallel execution**, or **independent verification**.
+Before building a graph, check the scope. Every node costs a worker run plus
+re-reading its files, so a graph only pays off on larger work. **Abort the
+graph and do the task directly in one turn** unless at least one holds:
+- **Parallelism:** at least 3 nodes can run in the same wave (independent,
+  disjoint files).
+- **Size:** the task spans roughly 10+ files or several subsystems, too much for
+  one context to hold comfortably.
+- **Independent verification:** a `risk: high` part needs a separate audit.
+
+A task of ≤ 2 tightly coupled files, or one that takes < 5 minutes of direct
+edits, never qualifies.
+
+**On abort (the normal path for most tasks):** say in one line why the graph
+was skipped, then do the task directly in the current checkout like any other
+request. No worktrees, no workers, no gate, no plan document, and nothing
+else in this skill applies.
 
 ---
 
 ## Node 1 · Plan & Contract (LLM — High Effort)
 
-Inspect the relevant codebase first. Do not ask the user questions the code can
-answer. If critical requirements are ambiguous, ask concise, targeted questions
-before continuing.
+Inspect the relevant codebase first. Never ask the user what the code can
+answer.
+
+**Grill only on material ambiguity.** If requirements are still unclear after
+reading the code (behavior, edge cases, interfaces, scope), a wrong plan would
+be built in parallel by every worker, so settle it now:
+- Ask **one question per turn**, each with your recommended answer and a
+  one-line reason, so the user can reply in a word.
+- Give every fuzzy term one canonical name and use it from then on.
+- Cap at **5 questions**. Record anything still open as an **Assumption** in the
+  plan instead of asking more. Park questions only a running prototype can
+  answer as **Parked**, out of scope.
+- If you asked anything, show the plan and wait for the user's go-ahead before
+  dispatching. If you asked nothing, proceed.
 
 Produce a compact **DAG Plan** (keep it under 60 lines) containing:
-1. **Goal & Non-Goals** (2–4 bullets).
+1. **Goal & Non-Goals** (2–4 bullets), plus the agreed glossary, Assumptions,
+   and Parked items if any. Every worker receives these.
 2. **Nodes** in execution waves (`Wave 1`, `Wave 2`, ...). Every node MUST define:
    - `id`: short slug (`[a-z0-9_-]+`)
    - `depends_on`: list of upstream node IDs (or `[]`)
@@ -77,12 +102,24 @@ Produce a compact **DAG Plan** (keep it under 60 lines) containing:
    - `setup_cmd`: command that makes a fresh checkout runnable (e.g.
      `npm ci --prefer-offline`), or `""`; usually the same for every node
    - `effort`: `low` | `medium` | `high` (route cheap/fast for routine edits)
+   - `read_files`: optional read-only files the worker needs for context but
+     may not edit (keeps it from exploring); `[]` if none
    - `risk`: `high` (core business logic, auth, data integrity, public API) or
      `low`
 
 **Disjoint Ownership Rule:** No two nodes in the same wave may share any file
 in `owned_files`. If two tasks must touch the same file, either extract a shared
 interface node into an earlier wave or sequence them via `depends_on`.
+
+**Right-size nodes.** Every node adds a worker run. Merge tiny nodes that touch
+related files into one; split only where nodes can really run in parallel or a
+single worker would carry too much context.
+
+**Re-check triage on the finished plan.** The plan shows the real shape of the
+work. If no wave has 3+ nodes, the plan has no `risk: high` node, and the task
+is not large (the Size rule), abort here: say so in one line and carry out the
+plan directly as a checklist in the current checkout, with no worktrees or
+workers. Planning cost is already spent; do not add worker cost on top.
 
 ---
 
@@ -97,9 +134,11 @@ Execute the DAG wave by wave. For each node in the wave:
    choose a model or reasoning level per worker; otherwise ignore it.
 
 For every worker:
-- **Context:** Pass ONLY the Goal, the node's `outcome`, `owned_files`,
-  `setup_cmd`, `verify_cmd`, the absolute worktree path `WT`, and any upstream
-  contracts it depends on. Never pass this full conversation.
+- **Context:** Pass ONLY the Goal (with glossary, Assumptions, Parked), the
+  node's `outcome`, `owned_files`, `read_files`, `setup_cmd`, `verify_cmd`, the
+  absolute worktree path `WT`, and any upstream contracts it depends on. Tell it
+  to read only those files plus what `verify_cmd` needs. Never pass this full
+  conversation.
 - **Output contract:** Require exactly this JSON object as the final answer. Use
   the harness's structured-output or schema option when it has one; otherwise
   instruct the worker to end with the JSON object and nothing else:
