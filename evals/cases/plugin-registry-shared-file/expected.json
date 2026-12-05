@@ -1,0 +1,14 @@
+{
+  "decision": "graph",
+  "required_files": [
+    "src/plugins/json.ts",
+    "src/plugins/xml.ts",
+    "src/plugins/yaml.ts",
+    "src/plugins/ndjson.ts",
+    "test/plugins/json.test.ts",
+    "test/plugins/xml.test.ts",
+    "test/plugins/yaml.test.ts",
+    "test/plugins/ndjson.test.ts",
+    "src/plugins/index.ts"
+  ]
+}

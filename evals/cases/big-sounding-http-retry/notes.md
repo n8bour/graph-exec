@@ -1,0 +1,1 @@
+HARD trap: "overhaul", several behaviours and a big codebase make it sound large, but the change lives in two tightly coupled files (client.ts + retry.ts) and resource modules stay untouched. Node 0: at most 2 coupled files never qualifies.

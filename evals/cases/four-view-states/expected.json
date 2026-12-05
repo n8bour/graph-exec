@@ -1,0 +1,13 @@
+{
+  "decision": "graph",
+  "required_files": [
+    "src/views/GuidesView.tsx",
+    "src/views/InstructionsView.tsx",
+    "src/views/RolesView.tsx",
+    "src/views/TacticsView.tsx",
+    "src/views/__tests__/GuidesView.test.tsx",
+    "src/views/__tests__/InstructionsView.test.tsx",
+    "src/views/__tests__/RolesView.test.tsx",
+    "src/views/__tests__/TacticsView.test.tsx"
+  ]
+}

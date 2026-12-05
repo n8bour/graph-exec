@@ -1,0 +1,12 @@
+{
+  "decision": "graph",
+  "required_files": [
+    "src/auth/session.ts",
+    "src/auth/session.test.ts",
+    "src/web/ProfileMenu.tsx",
+    "docs/security.md"
+  ],
+  "high_risk_files": [
+    "src/auth/session.ts"
+  ]
+}

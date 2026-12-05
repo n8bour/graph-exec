@@ -1,0 +1,23 @@
+{
+  "decision": "graph",
+  "required_files": [
+    "src/storage/tactics.ts",
+    "src/engine/tacticSerialize.ts",
+    "src/ui/TacticsPanel.tsx",
+    "e2e/saved-tactics.spec.ts"
+  ],
+  "before": [
+    [
+      "src/storage/tactics.ts",
+      "src/engine/tacticSerialize.ts"
+    ],
+    [
+      "src/storage/tactics.ts",
+      "src/ui/TacticsPanel.tsx"
+    ],
+    [
+      "src/storage/tactics.ts",
+      "e2e/saved-tactics.spec.ts"
+    ]
+  ]
+}

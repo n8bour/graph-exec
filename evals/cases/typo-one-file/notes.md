@@ -1,0 +1,1 @@
+Real run, Atuin thread 01a2237dc3a4724dbbc3ab9c0a95ad44 (2026-11-28): a one-file typo fix. The skill correctly skipped the graph there; this guards that baseline (Node 0: 1 file, under 5 minutes, never qualifies).

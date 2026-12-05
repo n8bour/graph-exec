@@ -1,0 +1,1 @@
+Six disjoint new test files, each provable on its own: the cleanest parallel case (Atuin thread 01a2230601517219a2313a3965dc155a, "adding tests to many untested modules"). Derived from the 3-module util benchmark in thread 01a22355b7e371f0aa538edb53a08615, but at 6 nodes it clears the 3-parallel bar unambiguously.

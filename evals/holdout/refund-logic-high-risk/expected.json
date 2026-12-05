@@ -1,0 +1,12 @@
+{
+  "decision": "graph",
+  "required_files": [
+    "payments/refunds.py",
+    "payments/test_refunds.py",
+    "admin/templates/refund_form.html",
+    "docs/refunds.md"
+  ],
+  "high_risk_files": [
+    "payments/refunds.py"
+  ]
+}

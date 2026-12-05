@@ -1,0 +1,1 @@
+HARD: contract-first layered feature (Atuin thread 01a2230601517219a2313a3965dc155a, example 5). Engine and UI are parallel after the storage contract; the e2e depends on the UI. Fails if depends_on points at the same or a later wave, or if everything is flat in wave 1.

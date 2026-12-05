@@ -1,0 +1,16 @@
+{
+  "decision": "graph",
+  "required_files": [
+    "src/client.ts",
+    "src/index.ts",
+    "src/transport/http.ts",
+    "src/transport/ws.ts",
+    "docs/api.md",
+    "examples/basic.ts",
+    "examples/streaming.ts"
+  ],
+  "high_risk_files": [
+    "src/index.ts",
+    "src/client.ts"
+  ]
+}

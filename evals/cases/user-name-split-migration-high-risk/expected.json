@@ -1,0 +1,13 @@
+{
+  "decision": "graph",
+  "required_files": [
+    "db/migrate/20260101_add_names_to_users.rb",
+    "app/models/user.rb",
+    "app/views/users/_card.html.erb",
+    "app/views/admin/users/index.html.erb",
+    "app/mailers/welcome_mailer.rb"
+  ],
+  "high_risk_files": [
+    "db/migrate/20260101_add_names_to_users.rb"
+  ]
+}

@@ -1,0 +1,1 @@
+HARD: three loosely related parts, and the session token logic is core auth: it needs an independent audit (Node 0 independent-verification rule) and must be risk: high. Fails if the auth node is marked low or the whole thing collapses to direct.

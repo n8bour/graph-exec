@@ -1,0 +1,1 @@
+HARD plan-time re-check: five files and four pieces look graph-shaped, but each step builds on the previous one (flag -> render_json -> test -> README). No wave would hold 3 nodes, nothing is high risk, and the task is small. Node 1's re-check says abort and run the plan as a checklist.

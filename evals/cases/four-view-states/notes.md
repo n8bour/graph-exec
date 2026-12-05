@@ -1,0 +1,1 @@
+Same change across four independent components, each with its own test. The canonical "good fit" for the graph (3+ parallel nodes, disjoint files). Proposed in Atuin thread 01a2230601517219a2313a3965dc155a (2026-11-28) as the first good-fit example.

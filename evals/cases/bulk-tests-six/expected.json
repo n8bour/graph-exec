@@ -1,0 +1,11 @@
+{
+  "decision": "graph",
+  "required_files": [
+    "src/array/chunk.test.ts",
+    "src/array/unique.test.ts",
+    "src/string/slugify.test.ts",
+    "src/string/truncate.test.ts",
+    "src/number/clamp.test.ts",
+    "src/number/round.test.ts"
+  ]
+}

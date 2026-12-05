@@ -1,0 +1,1 @@
+HARD: a shared file that every handler needs. Skill rule: "extract a shared interface node into an earlier wave". Fails if the plan has all four owning nodes in wave 1 or each handler node also touches pagination.ts.

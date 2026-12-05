@@ -1,0 +1,24 @@
+{
+  "decision": "graph",
+  "required_files": [
+    "crates/bridge-cli/Cargo.toml",
+    "crates/bridge-cli/src/main.rs",
+    "crates/bridge-cli/src/client.rs",
+    "crates/bridge-cli/src/enumerate.rs",
+    "crates/bridge-cli/src/setpiece.rs",
+    "crates/bridge-cli/src/recruit.rs",
+    "crates/bridge-cli/src/tactic.rs",
+    "bridge/README.md",
+    "Cargo.toml"
+  ],
+  "before": [
+    [
+      "crates/bridge-cli/src/client.rs",
+      "crates/bridge-cli/src/enumerate.rs"
+    ],
+    [
+      "crates/bridge-cli/src/client.rs",
+      "crates/bridge-cli/src/tactic.rs"
+    ]
+  ]
+}

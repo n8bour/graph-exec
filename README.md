@@ -428,6 +428,18 @@ requests, about $0.003 in one run). `graph` checks that four independent
 modules run as a graph and leave no leftovers (25 requests, about $0.024 in one
 run). It does not run by default.
 
+## Evals
+
+`evals/` checks what the skill decides, without running any task: triage (direct or graph) and the plan (waves, disjoint `owned_files`, dependencies, `verify_cmd`, risk). 20 cases plus 5 held out; each case has a few PASS/FAIL checks graded by a script, not a model.
+
+```bash
+node evals/run.mjs                    # 3 runs per case, report in evals/results/
+node evals/run.mjs --set holdout      # only after tuning
+node --test tests/evals.test.mjs      # grader and lock tests, free
+```
+
+The report gives the pass rate, flaky cases, and cost per case. Running it costs tokens (cents with the default Haiku model). `evals/improve.md` is a prompt for a self-improving loop: an agent edits only `SKILL.md`, one small change per iteration, and keeps it only if the pass rate goes up; `evals/cases.lock` stops it from editing the cases, the grader, or the runner. `tests/eval.sh` remains the end-to-end check that a real agent creates (or skips) the worktrees. Details: [evals/README.md](evals/README.md).
+
 ## Layout
 
 ```text
@@ -442,7 +454,8 @@ graph-exec/
 ├── .antigravity-plugin/         # Antigravity plugin manifest
 ├── plugin.json                  # Agent Plugins 1.0 manifest (Copilot, VS Code, Codex)
 ├── package.json                 # pi package manifest
-├── tests/test.sh                # script tests
+├── evals/                       # decision evals: cases, holdout, grader, runner, improve loop
+├── tests/test.sh                # script tests (also contract.sh, eval.sh, evals.test.mjs)
 ├── README.md
 └── LICENSE
 ```

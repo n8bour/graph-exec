@@ -1,0 +1,1 @@
+HARD: four parallel nodes all need the same registry file, the classic way to violate the Disjoint Ownership Rule. A good plan gives index.ts to exactly one node (any wave) instead of letting four same-wave nodes own it; the grader checks disjointness and that index.ts is owned at all.

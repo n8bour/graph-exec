@@ -270,3 +270,9 @@ suite once if more than one wave landed, then output a concise table:
 List any BLOCKED nodes with their exact last error and their retained branch
 `graph/<id>` and worktree (`node.sh path <id>`), so the user can intervene
 directly. `node.sh drop <id>` discards one.
+
+---
+
+## Mistakes to avoid
+
+- 2026-11-28: The user said "do not commit to the main branch; leave changes in the working tree", which the Merge step contradicts. The agent skipped the merge, copied the gated blobs into a detached HEAD, and could not re-run `verify_cmd` there because the main checkout had no `node_modules` (thread 01a22355b7e371f0aa538edb53a08615). When the user forbids committing to the current branch, say up front that the merge is skipped, still run `verify_cmd` in the final checkout or report that you could not, because the gate only proved the worktree copies.

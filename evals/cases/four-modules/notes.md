@@ -1,0 +1,1 @@
+Real run, Atuin thread 01a2238070d27ebc8f6879f8cd724132 (2026-11-28) and the `graph` case of tests/eval.sh: four independent modules with their own proving commands, 4 nodes in one wave (Node 0 parallelism rule). The agent planned it correctly there; this guards the positive path.

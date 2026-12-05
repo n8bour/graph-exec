@@ -1,0 +1,1 @@
+HARD plan-time re-check: six files across backend and frontend, but each layer needs the one before it, so the plan is a chain with at most 2 nodes per wave, no risk: high part, and nowhere near 10+ files. Direct as a checklist.
