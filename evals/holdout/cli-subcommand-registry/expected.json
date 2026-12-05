@@ -1,14 +1,3 @@
 {
-  "decision": "graph",
-  "required_files": [
-    "src/cli/commands/lint.ts",
-    "src/cli/commands/pack.ts",
-    "src/cli/commands/publish.ts",
-    "src/cli/commands/doctor.ts",
-    "src/cli/commands/lint.test.ts",
-    "src/cli/commands/pack.test.ts",
-    "src/cli/commands/publish.test.ts",
-    "src/cli/commands/doctor.test.ts",
-    "src/cli/index.ts"
-  ]
+  "decision": "direct"
 }

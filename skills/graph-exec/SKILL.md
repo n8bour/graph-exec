@@ -51,17 +51,38 @@ run from anywhere inside the target repository:
 
 ## Node 0 · Triage (Avoid Over-Engineering)
 
-Before building a graph, check the scope. Every node costs a worker run plus
-re-reading its files, so a graph only pays off on larger work. **Abort the
-graph and do the task directly in one turn** unless at least one holds:
-- **Parallelism:** at least 3 nodes can run in the same wave (independent,
-  disjoint files).
-- **Size:** the task spans roughly 10+ files or several subsystems, too much for
-  one context to hold comfortably.
-- **Independent verification:** a `risk: high` part needs a separate audit.
+Before building a graph, check the scope. Every node is a full worker run of
+roughly 10 requests: reading its contract and files, editing, and the gate.
+The graph therefore only pays off when each node carries real work. Measured:
+three tiny util modules took 30 requests and about $0.26 as a graph, against
+5 requests and about $0.009 done directly (30×). **Abort the graph and do the
+task directly in one turn** unless at least one holds:
+- **Parallelism:** at least 3 *substantial* nodes can run in the same wave
+  (independent, disjoint files). A node is substantial when it spans several
+  source files, or roughly 150+ changed lines, or needs enough context of its
+  own to crowd a single agent. One small file plus its test, a copy of an
+  existing template, or a registration line is not substantial, however many
+  such nodes there are.
+- **Size:** the task needs real changes in roughly 10+ files, or in several
+  subsystems, too much for one context to hold comfortably. Mechanical edits
+  (renames, import swaps, find-and-replace) don't count, however many files.
+- **Independent verification:** the task changes the rules of auth, money
+  movement, production data, or a published library or SDK API. That means
+  new or changed security semantics, new money invariants, a migration that
+  rewrites or backfills production rows, or a breaking signature or behavior
+  change that external consumers build against. That part (`risk: high`) gets
+  a separate Node 4 audit. It does not qualify when it is a bug fix that
+  restores intended behavior under a failing test, even in money or auth
+  code, or an additive change that is easy to revert.
 
-A task of ≤ 2 tightly coupled files, or one that takes < 5 minutes of direct
-edits, never qualifies.
+Never qualifies on Parallelism or Size: a task of ≤ 2 tightly coupled files,
+or a set of small files that one agent can finish in about 15 minutes of
+direct edits. Count the work, not the files: four tiny modules are one
+direct task.
+
+**Explicit request:** if the user asks for a graph on a task that fails these
+checks, say in one line that it will likely cost several times a direct run
+and why. Build the graph only after they confirm.
 
 **On abort (the normal path for most tasks):** say in one line why the graph
 was skipped, then do the task directly in the current checkout like any other
@@ -94,7 +115,9 @@ Produce a compact **DAG Plan** (keep it under 60 lines) containing:
    - `id`: short slug (`[a-z0-9_-]+`)
    - `depends_on`: list of upstream node IDs (or `[]`)
    - `owned_files`: exact, **disjoint** list of repo-relative, forward-slash
-     paths this node may create/modify/delete
+     paths this node may create/modify/delete. No globs or directories: the
+     gate matches exact paths only, so list every file, including each file
+     a node deletes (`git ls-files <dir>` gives the list)
    - `outcome`: single concrete deliverable
    - `verify_cmd`: exact shell command, run from the repo root, that
      deterministically proves the node works
@@ -116,10 +139,11 @@ related files into one; split only where nodes can really run in parallel or a
 single worker would carry too much context.
 
 **Re-check triage on the finished plan.** The plan shows the real shape of the
-work. If no wave has 3+ nodes, the plan has no `risk: high` node, and the task
-is not large (the Size rule), abort here: say so in one line and carry out the
-plan directly as a checklist in the current checkout, with no worktrees or
-workers. Planning cost is already spent; do not add worker cost on top.
+work. If no wave has 3+ substantial nodes, the plan has no `risk: high` node,
+and the task is not large (the Size rule), abort here: say so in one line and
+carry out the plan directly as a checklist in the current checkout, with no
+worktrees or workers. Planning cost is already spent; do not add worker cost
+on top.
 
 ---
 

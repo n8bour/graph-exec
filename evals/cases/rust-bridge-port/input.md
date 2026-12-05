@@ -1,4 +1,4 @@
-Repo: Rust workspace `tactical-architect` that also contains 24 JavaScript dev scripts under bridge/dev/*.mjs, clean tree on a feature branch.
+Repo: Rust workspace `tactical-architect` that also contains 8 JavaScript dev scripts under bridge/dev/, clean tree on a feature branch.
 
 File tree (excerpt):
 ```
@@ -10,7 +10,14 @@ crates/bridge-cli/src/enumerate.rs    // new: port of bridge/dev/enum-*.mjs
 crates/bridge-cli/src/setpiece.rs     // new: port of bridge/dev/setpiece-*.mjs
 crates/bridge-cli/src/recruit.rs      // new: port of bridge/dev/recruit-*.mjs
 crates/bridge-cli/src/tactic.rs       // new: port of bridge/dev/tactic-*.mjs (writes to the live game, needs --yes)
-bridge/dev/                           // 24 .mjs scripts; delete the whole directory at the end
+bridge/dev/enum-players.mjs           // the 8 scripts, 300-600 lines each (~3.6k lines of protocol framing, parsing and retries); the whole bridge/dev/ directory is deleted at the end
+bridge/dev/enum-staff.mjs
+bridge/dev/setpiece-corners.mjs
+bridge/dev/setpiece-freekicks.mjs
+bridge/dev/recruit-scout.mjs
+bridge/dev/recruit-shortlist.mjs
+bridge/dev/tactic-read.mjs
+bridge/dev/tactic-apply.mjs
 bridge/README.md                      // documents the scripts
 Cargo.toml                            // workspace manifest, add the new crate
 ```

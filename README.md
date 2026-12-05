@@ -68,9 +68,9 @@ change between these modes.
 
 ```mermaid
 flowchart TD
-    U["User request"] --> T{"Node 0 · Triage<br/>≤ 2 coupled files or under 5 min?"}
-    T -- yes --> D["Edit directly, no graph"]
-    T -- no --> P["Node 1 · Plan and contract<br/>nodes with owned_files, verify_cmd, risk"]
+    U["User request"] --> T{"Node 0 · Triage<br/>3+ substantial parallel nodes, large, or high risk?"}
+    T -- no --> D["Edit directly, no graph"]
+    T -- yes --> P["Node 1 · Plan and contract<br/>nodes with owned_files, verify_cmd, risk"]
     P --> W["Node 2 · Dispatch wave<br/>one worktree + worker per node"]
     W --> G{"Node 3 · gate.sh<br/>0 LLM tokens"}
     G -- "fail, retries < 2" --> R["Fresh worker, same worktree,<br/>given the gate output"]
@@ -152,10 +152,16 @@ requests and about $0.009; the graph used 30 requests and about $0.26, 30×
 more, for the same passing result. On tasks that small the graph loses, which
 is why triage aborts it. Whether it wins on large tasks has not been measured.
 
-- **Triage first.** The graph runs only with at least 3 parallel nodes, 10+
-  files or several subsystems, or a high-risk part that needs an independent
-  audit. Everything smaller is done directly, because planning and starting
-  workers cost more than they save.
+- **Triage first.** The graph runs only with at least 3 *substantial* parallel
+  nodes (each spanning several files, roughly 150+ changed lines, or its own
+  heavy context), real changes in 10+ files or several subsystems (mechanical
+  renames don't count), or a change to the rules of auth, money movement,
+  production data or a published SDK API, which gets an independent audit. A
+  test-guided bug fix doesn't count, even in that code. Many tiny nodes do not
+  count: four one-function modules are done directly, because each worker
+  costs about 10 requests whatever the size of its node. If you ask for a
+  graph anyway, the skill states the expected extra cost and waits for your
+  confirmation.
 - **Grill only when needed.** If the code can't answer a material question, the
   planner asks up to 5 one-at-a-time questions (each with a recommended
   answer), writes leftovers as assumptions, and waits for your go-ahead. Every
@@ -424,9 +430,11 @@ two version fields disagree, or the triage/abort text is removed.
 
 `eval.sh` runs a headless omp agent (default Haiku, `MAX_COST` capped). `small`
 checks that a one-file fix creates no worktrees, branches, or merges (4
-requests, about $0.003 in one run). `graph` checks that four independent
-modules run as a graph and leave no leftovers (25 requests, about $0.024 in one
-run). It does not run by default.
+requests, about $0.003 in one run). `tiny` checks that four tiny independent
+modules are done directly, with no graph (the 30× case). `graph` gives the same
+modules with the user confirming a graph anyway, and checks that they run as a
+graph and leave no leftovers (25 requests, about $0.024 in one run). It does
+not run by default.
 
 ## Evals
 

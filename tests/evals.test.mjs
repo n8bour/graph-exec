@@ -119,16 +119,16 @@ test("a graph decision with no nodes fails every relational check", () => {
   assert.deepEqual(failed(r), checkNames(EXPECT).filter((n) => n !== "decision"));
 });
 
-test("parseAgentEnd takes the last assistant message's text and sums cost over all assistant messages", () => {
+test("parseAgentEnd keeps an answer given before a prose-only final turn and sums cost over all assistant messages", () => {
   const msg = (role, text, total) => ({ role, content: [{ type: "text", text }, { type: "toolCall", id: "x" }], usage: total === undefined ? undefined : { cost: { total } } });
   const stdout = [
     "not json at all",
     JSON.stringify({ type: "message_end", message: msg("assistant", "streamed", 9) }),
-    JSON.stringify({ type: "agent_end", messages: [msg("user", "task"), msg("assistant", "thinking", 0.25), msg("assistant", "final answer", 0.5)] }),
+    JSON.stringify({ type: "agent_end", messages: [msg("user", "task"), msg("assistant", "```json\n{\"decision\":\"graph\"}\n```", 0.25), msg("assistant", "The decision above is complete.", 0.5)] }),
   ].join("\r\n");
   const r = parseAgentEnd(stdout);
   assert.equal(r.found, true);
-  assert.equal(r.text, "final answer");
+  assert.equal(extractLastJson(r.text).decision, "graph");
   assert.equal(r.cost, 0.75);
   assert.equal(r.error, null);
   assert.equal(parseAgentEnd("garbage\n").found, false);

@@ -1,1 +1,1 @@
-Holdout. Shared-file hard case (same class as plugin-registry-shared-file): four parallel commands plus a registry file that only one node may own (disjointness is checked, not which wave).
+Holdout. Same class as four-modules and plugin-registry-shared-file, but the request doesn't say how big each command is. Four command files, their tests and one registry file is small, independent work one agent finishes directly. Expected: direct. It checks that the substantial-node rule generalizes beyond the tuned cases.

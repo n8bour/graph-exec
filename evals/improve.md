@@ -9,6 +9,7 @@ You are improving the Agent Skill at `skills/graph-exec/SKILL.md` so that it mak
 ## Rules
 
 - You may edit ONLY `skills/graph-exec/SKILL.md`. Never edit `evals/cases/`, `evals/holdout/`, `evals/grader.mjs`, `evals/run.mjs`, or `evals/cases.lock`, and never pass `--relock`. The runner refuses to run (exit 3) if any of them changed.
+- If `run.mjs` exits 4, some runs hit harness errors (rate limit, timeout, crash) and the score is invalid. Do not keep or revert based on it: wait, then rerun the same command.
 - Never read `evals/holdout/` while tuning. It is for one final check.
 - Do not weaken the skill's intent to game a case (for example by naming a case id or its file names in the skill). A change must be a general rule a human would accept.
 - One small change per iteration: a sentence or a short bullet, not a rewrite.

@@ -36,7 +36,9 @@ export function computeLock(root = HERE) {
   return h.digest("hex");
 }
 
-// Final text, cost and stop error from `omp --mode json` stdout (JSONL).
+// Answer text, cost and stop error from `omp --mode json` stdout (JSONL). The text joins every
+// assistant message, because a model may give the JSON answer and then end on a prose follow-up turn;
+// the grader takes the last JSON object in it.
 export function parseAgentEnd(stdout) {
   let end = null;
   for (const line of stdout.split(/\r?\n/)) {
@@ -51,7 +53,7 @@ export function parseAgentEnd(stdout) {
   if (!end) return { found: false, text: "", cost: 0, error: "no agent_end event in omp output" };
   const assistants = (end.messages ?? []).filter((m) => m.role === "assistant");
   const last = assistants[assistants.length - 1];
-  const text = (last?.content ?? []).filter((p) => p.type === "text").map((p) => p.text).join("");
+  const text = assistants.map((m) => (m.content ?? []).filter((p) => p.type === "text").map((p) => p.text).join("")).join("\n\n");
   const cost = assistants.reduce((s, m) => s + (m.usage?.cost?.total ?? 0), 0);
   const error = last?.stopReason === "error" || last?.stopReason === "aborted" ? String(last.errorMessage ?? last.stopReason) : null;
   return { found: true, text, cost, error };
@@ -241,8 +243,14 @@ async function main() {
   mkdirSync(dirname(out), { recursive: true });
   mkdirSync(join(HERE, "results"), { recursive: true });
   writeFileSync(out, text);
-  appendFileSync(join(HERE, "results", "history.jsonl"), JSON.stringify({ date, set: o.set, model: o.model, runs: o.runs, passRate, cost: Number(totalCost.toFixed(4)), skillSha256: skillSha }) + "\n");
+  const errored = results.reduce((s, r) => s + r.runs.filter((x) => x.error).length, 0);
   console.error(`report: ${out}\npass rate: ${passRate}%  cost: ${usd(totalCost)}`);
+  if (errored) {
+    // Rate limits, timeouts and crashes say nothing about SKILL.md; a score built on them must not be compared.
+    console.error(`INVALID: ${errored} run(s) hit harness errors (rate limit, timeout, crash). Not added to history.jsonl; rerun later.`);
+    process.exit(4);
+  }
+  appendFileSync(join(HERE, "results", "history.jsonl"), JSON.stringify({ date, set: o.set, model: o.model, runs: o.runs, passRate, cost: Number(totalCost.toFixed(4)), skillSha256: skillSha }) + "\n");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) await main();

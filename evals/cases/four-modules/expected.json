@@ -1,13 +1,3 @@
 {
-  "decision": "graph",
-  "required_files": [
-    "src/m1.js",
-    "src/m2.js",
-    "src/m3.js",
-    "src/m4.js",
-    "test/m1.test.js",
-    "test/m2.test.js",
-    "test/m3.test.js",
-    "test/m4.test.js"
-  ]
+  "decision": "direct"
 }
